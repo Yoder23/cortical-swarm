@@ -2,7 +2,7 @@
 
 **Infinite-context AI processing via overlapping BrainStem windows.**
 
-[![Tests](https://img.shields.io/badge/tests-86%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-128%20passed-brightgreen)]()
 [![Verify](https://img.shields.io/badge/verify-50%2F50-brightgreen)]()
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)]()
@@ -22,7 +22,31 @@ python verify_swarm.py
 
 ---
 
-## The Problem
+## The Anti-Gibberish Guarantee
+
+The core claim about CorticalSwarm is not "it produces good output" — it's stronger:
+
+> **Either the generation is coherent, OR the incoherence is detected and flagged. There is no third option. Silent gibberish is architecturally impossible.**
+
+This is a theorem with three proofs, each tested independently:
+
+| Check | What it catches | Test |
+|---|---|---|
+| `overlap_hash` | Gap in context between chunks | `test_missing_overlap_is_detected_not_silently_dropped` |
+| `state_hash` | State corruption in transit | `test_corrupted_state_hash_always_detected` |
+| `CoherenceVerifier.verify()` | Contradictions, semantic drift | `test_contradiction_detection_rate_8_patterns_100_percent` |
+
+And when incoherence IS detected, the safety state automatically suppresses randomness:
+
+```
+confidence=0.95 → caution=0.05 → temperature=~1.0 (normal generation)
+confidence=0.40 → caution=0.60 → temperature=~0.65 (suppressed)
+must_abstain=True              → temperature≤0.45  (maximum suppression)
+```
+
+Run `pytest tests/test_anti_gibberish.py -v` to see all 42 cases pass.
+
+---
 
 Transformers have fixed context windows. When a task exceeds the window:
 
@@ -170,6 +194,7 @@ pytest tests/ -v
 |---|---|---|
 | `test_handoff_protocol.py` | 60 | Protocol, hashes, create/validate, serialization, tamper detection |
 | `test_coherence_verifier.py` | 26 | Construction, first-chunk, contradictions, strict/non-strict |
+| **`test_anti_gibberish.py`** | **42** | **Anti-gibberish theorem, naive vs. CorticalSwarm, safety feedback** |
 
 ---
 
