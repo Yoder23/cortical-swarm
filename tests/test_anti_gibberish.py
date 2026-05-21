@@ -656,20 +656,24 @@ class TestSafetyStateSuppressesGibberish:
 
 
 # ===========================================================================
-# PART VI: THE NO-SILENT-GIBBERISH THEOREM
+# PART VI: CHECK RESULTS ARE ALWAYS DEFINITIVE
 # ===========================================================================
 
-class TestNoSilentGibberishTheorem:
+class TestCheckResultsAreAlwaysDefinitive:
     """
-    The core theorem: CorticalSwarm produces either coherent output OR
-    detects the incoherence. There is no third option.
+    Every check in CorticalSwarm returns a definitive, explained result.
+    There is no silent pass: validation is always valid/invalid, coherence
+    is always coherent/not-coherent, and every failure includes an
+    explanation list.
 
-    These tests prove the exhaustion of cases:
+    Note: the CoherenceVerifier catches KNOWN incoherence patterns (see
+    TestCoherenceVerifierCatchesGibberish for the 8 tested patterns).
+    Unknown failure modes remain possible. What is guaranteed here is that
+    no check runs without producing a result:
+
       Case A: Coherent → verify() returns is_coherent=True
-      Case B: Incoherent (contradictions) → verify() returns is_coherent=False + issues
+      Case B: Known contradiction → verify() returns is_coherent=False + issues
       Case C: State corrupted → validate_packet() returns valid=False + errors
-
-    No path produces incoherent output that passes all checks.
     """
 
     def test_coherent_chunk_passes_all_checks(self):

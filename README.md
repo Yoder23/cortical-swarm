@@ -1,6 +1,6 @@
 # CorticalSwarm
 
-**Infinite-context AI processing via overlapping BrainStem windows.**
+**A windowed long-context continuity protocol with verifiable handoff integrity and tested incoherence detectors.**
 
 [![Tests](https://img.shields.io/badge/tests-152%20passed-brightgreen)]()
 [![Verify](https://img.shields.io/badge/verify-50%2F50-brightgreen)]()
@@ -9,8 +9,8 @@
 
 ---
 
-CorticalSwarm solves the fundamental context-length limitation of transformer models.  
-Instead of trying to fit everything in one attention window, CorticalSwarm assigns overlapping 256-token `BrainStem` processors and passes state between them using a **formally validated handoff protocol**.
+CorticalSwarm is a windowed continuity protocol for transformer inference over long inputs.
+Instead of fitting everything in one attention window, it assigns overlapping 256-token `BrainStem` processors and passes state between them using a **hash-validated handoff protocol**.
 
 ```
 python verify_swarm.py
@@ -22,11 +22,11 @@ python verify_swarm.py
 
 ---
 
-## The Anti-Gibberish Guarantee
+## Handoff Integrity and Incoherence Detection
 
 The core claim about CorticalSwarm is not "it produces good output" — it's stronger:
 
-> **Either the generation is coherent, OR the incoherence is detected and flagged. There is no third option. Silent gibberish is architecturally impossible.**
+> **Every chunk boundary is hash-verified. State corruption is always caught. All coherence checks return a definitive pass/fail result with explanation — no check silently passes without evaluation. The 8 factual contradiction patterns tested below are detected at 100%.**
 
 ---
 
@@ -230,14 +230,14 @@ pytest tests/ -v
 ```
 
 ```
-86 passed in 1.60s
+152 passed in 25.56s
 ```
 
 | File | Tests | Coverage |
 |---|---|---|
 | `test_handoff_protocol.py` | 60 | Protocol, hashes, create/validate, serialization, tamper detection |
 | `test_coherence_verifier.py` | 26 | Construction, first-chunk, contradictions, strict/non-strict |
-| **`test_anti_gibberish.py`** | **42** | **Anti-gibberish theorem, naive vs. CorticalSwarm, safety feedback** |
+| **`test_anti_gibberish.py`** | **42** | **Overlap continuity, 8-pattern incoherence detection, safety feedback** |
 | **`test_long_generation.py`** | **24** | **Real GPT-2 LLM integration — context-window proof, entity survival, multi-chunk** |
 
 ---
@@ -310,7 +310,7 @@ assert result.valid
 
 ## Related
 
-- **[Cortana](https://github.com/Yoder23/cortana)** — Formally verified AI companion. CorticalSwarm provides the infinite-context extension for Cortana's memory layer.
+- **[Cortana](https://github.com/Yoder23/cortana)** — Safety-gating prototype for companion-style agents. CorticalSwarm provides the windowed long-context layer for Cortana's memory.
 - **[MoA](https://github.com/Yoder23/moa)** — Mixture-of-agents framework. Provides the `Claim`/`Modality` IR types used by `StateCompressor`.
 
 ---
